@@ -89,12 +89,16 @@ ${inputLine}
 
 ${ISSUE_RECONCILIATION_PRE_AUTHORING}
 
+   For this update workflow, issue numbers cited in the loaded \`plan.md\` or in any \`features/**/*.feature\` file are also originating issues. Batch members are refused here, so treat every issue reference in the change's own planning artifacts — for example "Issue #120 asks..." under \`## Why\`, or an issue number named in a feature file — as an originating issue even when the user, a batch manifest, or an injected \`done\` criterion does not mention it.
+
 7. **Draft all proposed revisions before writing anything**
 
    Read the full \`plan.md\` and every \`features/**/*.feature\` file. For a consistency review, compare them against each other and against the request.
 
    - Draft **ALL** proposed revisions to \`plan.md\` and/or \`features/**/*.feature\` in this pass before writing anything to disk.
    - Reconcile \`plan.md\` and \`features/**/*.feature\` **bidirectionally**: a scenario edit forces the matching plan edit, and a plan edit forces the matching scenario edits. Do not edit one artifact while leaving the other inconsistent.
+   - Every task un-tick invalidated by a revision MUST be drafted in this same pass as part of the confirmable \`plan.md\` revision — list each completed task checkbox (\`- [x]\` to \`- [ ]\`) that the revision invalidates under \`## Tasks\` in \`plan.md\` and include it in the drafted \`plan.md\` revision. Never un-tick a completed task outside a confirmed \`plan.md\` revision.
+   - Identify dependent revisions that must stay coherent with each other, and group them into a coupled set (for example, a scenario edit and its paired \`plan.md\` edit, including any task un-ticks that belong to the same change). A coupled set is drafted together.
    - If the artifacts are already coherent with each other and with the request, declare that **no revisions are needed** and stop. Do not make cosmetic edits.
 
 8. **Reconcile the drafted revisions against every originating issue**
@@ -105,14 +109,15 @@ ${ISSUE_RECONCILIATION_POST_AUTHORING}
 
 9. **Ask for explicit per-revision confirmation before writing**
 
-   Present each drafted revision separately, naming its target artifact and the exact change. Before writing each revision, ask the user for explicit confirmation. Use a structured-question tool such as AskUserQuestion if your agent has one; otherwise ask in plain prose and wait for an answer. Do not write a revision until it is confirmed.
+   Present each drafted revision (or coupled set), naming its target artifact(s) and the exact change (including any \`- [x]\` to \`- [ ]\` un-ticks in the \`plan.md\` revision). Before writing each revision, ask the user for explicit confirmation. Use a structured-question tool such as AskUserQuestion if your agent has one; otherwise ask in plain prose and wait for an answer. Do not write a revision until it is confirmed.
 
-   - Accepted revisions: write only the confirmed change to its target artifact.
-   - Rejected revisions: leave the target artifact untouched.
+   - Identify dependent revisions as coupled sets and collect the user's decision for EVERY member of a coupled set before writing ANY member of that set.
+   - For a standalone revision: accepted — write only the confirmed change. Rejected revisions: leave the target artifact untouched.
+   - For a coupled set: only when every member is accepted, write all confirmed changes in the set. On a partial rejection (any member rejected), write NONE of the coupled set, leave every artifact in the set untouched (including accepted members), explain why nothing was written, and offer to redraft and reconfirm so the artifacts are never left inconsistent.
 
-10. **Un-tick tasks invalidated by accepted revisions**
+10. **Task-status rule for invalidated completed tasks**
 
-   For each accepted revision that invalidates previously completed work, change the affected completed task checkboxes in \`plan.md\` under \`## Tasks\` from \`- [x]\` to \`- [ ]\`.
+   Task un-ticks are written only as part of a confirmed \`plan.md\` revision (drafted in step 7 and confirmed in step 9): for each accepted revision that invalidates previously completed work, change the affected completed task checkboxes in \`plan.md\` under \`## Tasks\` from \`- [x]\` to \`- [ ]\` within that confirmed \`plan.md\` revision. If a \`plan.md\` revision is rejected and that leaves a completed task falsely ticked, do not edit \`plan.md\` on your own — tell the user which completed task is still ticked and why it may be stale.
 
 11. **Never touch implementation code and report next steps**
 
@@ -128,6 +133,8 @@ ${promptLine}
 **Guardrails**
 - Batch members are read-only here: refusing a batch change takes priority over any edit.
 - Never write an unconfirmed revision; a rejected revision leaves its artifact unchanged.
+- Never un-tick a completed task outside a confirmed \`plan.md\` revision.
+- Never write only part of a coupled revision set; a partial rejection writes none of it.
 - Never edit implementation code while updating planning artifacts.
 - Never self-approve dropping issue-originating scope or record an omission as a decision already made.
 - Read artifacts from \`contextFiles\`; do not assume repo-local paths.

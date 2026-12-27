@@ -1,9 +1,10 @@
 /**
  * Scope-reconciliation fragments shared by every change-authoring workflow.
  *
- * `propose` and `propose-batch` share the pre- and post-authoring reconciliation
- * steps; `decompose-phase` shares their issue-fetch and enumeration procedure.
- * All three carry the same close-claim rule and stop-and-surface guardrail.
+ * `propose`, `propose-batch`, and `update` share the pre- and post-authoring
+ * reconciliation steps; `decompose-phase` shares their issue-fetch and
+ * enumeration procedure. All four change-authoring workflows carry the same
+ * close-claim rule and stop-and-surface guardrail.
  * This module is the SINGLE AUTHOR of those rules: each workflow body
  * interpolates the constants below rather than restating them.
  *
@@ -93,8 +94,8 @@ export const ISSUE_REQUIREMENT_ENUMERATION = `   **Fetch each issue through the 
 
 /**
  * The pre-authoring half of originating-issue reconciliation, embedded by
- * `propose` and `propose-batch` as the body of a numbered step that runs BEFORE
- * any artifact is written.
+ * `propose`, `propose-batch`, and `update` as the body of a numbered step that
+ * runs BEFORE any artifact is written.
  *
  * Indented three spaces: it is the continuation body of a numbered list item.
  */
@@ -115,8 +116,8 @@ ${ISSUE_REQUIREMENT_ENUMERATION}
 
 /**
  * The post-authoring half of originating-issue reconciliation, embedded by
- * `propose` and `propose-batch` as the body of a numbered step that runs AFTER
- * the artifacts are authored and before they are called done. Each caller
+ * `propose`, `propose-batch`, and `update` as the body of a numbered step that
+ * runs AFTER the artifacts are authored and before they are called done. Each caller
  * names its concrete targets in one preface line ahead of it.
  *
  * Indented three spaces: it is the continuation body of a numbered list item.
@@ -148,7 +149,7 @@ export const ISSUE_RECONCILIATION_POST_AUTHORING = `   Once the artifacts are au
    decision the user already made; it is never a substitute for asking them.`;
 
 /**
- * The close-claim rule, embedded by all three change-authoring workflows in
+ * The close-claim rule, embedded by all four change-authoring workflows in
  * their **Guardrails** section.
  *
  * A column-zero bullet list: it appends to an existing `- `-item Guardrails list.
@@ -165,7 +166,7 @@ export const CLOSE_CLAIM_RULES = `- **A close-claim is earned, never assumed.** 
 
 /**
  * The stop-and-surface guardrail for security-relevant de-scopes, embedded by
- * all three change-authoring workflows in their **Guardrails** section.
+ * all four change-authoring workflows in their **Guardrails** section.
  *
  * A column-zero bullet list: it appends to an existing `- `-item Guardrails list.
  */

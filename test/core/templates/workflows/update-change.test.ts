@@ -150,6 +150,19 @@ describe('update workflow templates', () => {
       expect(body).toMatch(/stop-and-surface event/i);
       expect(body).toMatch(/halts this workflow and asks\s+the user/i);
     });
+
+    it('treats issue references in loaded plan.md and feature files as originating issues', () => {
+      const preAt = body.indexOf(ISSUE_RECONCILIATION_PRE_AUTHORING);
+      const paragraphAt = body.indexOf(
+        '   For this update workflow, issue numbers cited in the loaded `plan.md` or in any `features/**/*.feature` file are also originating issues.'
+      );
+      expect(preAt).toBeGreaterThan(-1);
+      expect(paragraphAt).toBeGreaterThan(preAt);
+      expect(body).toMatch(/treat every issue reference in the change's own planning artifacts/i);
+      expect(body).toMatch(/even when the user, a batch manifest, or an injected `done` criterion does not mention it/i);
+      expect(body).toMatch(/for example "Issue #120 asks\.\.\." under `## Why`, or an issue number named in a feature file/i);
+      expect(occurrences(body, ISSUE_RECONCILIATION_PRE_AUTHORING)).toBe(1);
+    });
   });
 
   describe('drafting, reconciliation, and no-op', () => {
@@ -192,6 +205,42 @@ describe('update workflow templates', () => {
       expect(body).toMatch(/invalidates previously completed work/i);
       expect(body).toContain('`- [x]` to `- [ ]`');
       expect(body).toContain('completed task checkboxes');
+    });
+
+    it('drafts un-ticks inside the confirmable plan.md revision before writing', () => {
+      expect(body).toMatch(/Every task un-tick invalidated by a revision MUST be drafted in this same pass as part of the confirmable `plan\.md` revision/i);
+      expect(body).toMatch(/list each completed task checkbox \(`- \[x\]` to `- \[ \]`\).*under `## Tasks` in `plan\.md`/i);
+      expect(body).toMatch(/include it in the drafted `plan\.md` revision/i);
+    });
+
+    it('never un-ticks a completed task outside a confirmed plan.md revision', () => {
+      expect(body).toMatch(/Never un-tick a completed task outside a confirmed `plan\.md` revision/i);
+      expect(body).toMatch(/Task un-ticks are written only as part of a confirmed `plan\.md` revision/i);
+    });
+
+    it('leaves plan.md untouched on rejection and tells the user when a task is left falsely ticked', () => {
+      expect(body).toMatch(/Rejected revisions: leave the target artifact untouched/i);
+      expect(body).toMatch(/If a `plan\.md` revision is rejected and that leaves a completed task falsely ticked, do not edit `plan\.md` on your own/i);
+      expect(body).toMatch(/tell the user which completed task is still ticked and why it may be stale/i);
+    });
+
+    it('identifies dependent revisions as a coupled set and collects all decisions before writing any', () => {
+      expect(body).toMatch(/Identify dependent revisions that must stay coherent with each other, and group them into a coupled set/i);
+      expect(body).toMatch(/A coupled set is drafted together/i);
+      expect(body).toMatch(/Identify dependent revisions as coupled sets and collect the user's decision for EVERY member of a coupled set before writing ANY member of that set/i);
+      expect(body).toMatch(/Present each drafted revision \(or coupled set\), naming its target artifact\(s\) and the exact change \(including any `- \[x\]` to `- \[ \]` un-ticks/i);
+    });
+
+    it('writes all of a coupled set only when every member is accepted', () => {
+      expect(body).toMatch(/only when every member is accepted, write all confirmed changes in the set/i);
+    });
+
+    it('on partial rejection writes none of the coupled set, explains why, and offers to redraft and reconfirm', () => {
+      expect(body).toMatch(/On a partial rejection \(any member rejected\), write NONE of the coupled set/i);
+      expect(body).toMatch(/leave every artifact in the set untouched \(including accepted members\)/i);
+      expect(body).toMatch(/explain why nothing was written/i);
+      expect(body).toMatch(/offer to redraft and reconfirm/i);
+      expect(body).toMatch(/Never write only part of a coupled revision set; a partial rejection writes none of it/i);
     });
   });
 

@@ -21,6 +21,12 @@ Feature: Scope reconciliation and safety in the update workflow
     And the body contains STOP_AND_SURFACE_GUARDRAIL verbatim
     And a security-relevant de-scope halts the workflow to ask the user
 
+  Scenario: Issue references in the change artifacts are originating issues
+    Given an in-flight change whose plan.md or feature files cite an issue number
+    When the update workflow enumerates originating issues
+    Then it treats every issue referenced in the loaded plan.md and feature files as an originating issue
+    And dropping that issue-originating scope invokes the never-self-approve-omission policy
+
   Scenario: Update never self-approves an omission
     Given a proposed revision removes a requirement that an originating issue asks for
     When the update workflow reconciles the revision against the originating issue

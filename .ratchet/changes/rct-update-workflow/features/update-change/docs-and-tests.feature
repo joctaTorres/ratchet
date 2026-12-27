@@ -6,7 +6,8 @@ Feature: Documenting and testing the update workflow
   Scenario: Tests cover the update workflow semantics and safety
     Given the update workflow test suite
     When the project test command runs
-    Then tests assert the selection and announcement behavior, the batch guard refusal, drafting before writing, bidirectional reconciliation, no-op behavior, per-revision confirmation with rejection, and task un-ticking
+    Then tests assert the selection and announcement behavior, the batch guard refusal, drafting before writing, bidirectional reconciliation, no-op behavior, per-revision confirmation with rejection, and task un-ticks
+    And tests assert that un-ticks are drafted and confirmed with the plan.md revision, that a partial rejection writes none of a coupled revision set, and that issue references in change artifacts count as originating
     And tests assert the verbatim embedded scope-reconciliation fragments
     And tests assert generation and registration across adapters, profiles, and tool detection
 

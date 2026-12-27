@@ -38,8 +38,18 @@ Feature: Selecting an in-flight change to update
 
   Scenario: Update un-ticks tasks invalidated by a revision
     Given the update workflow body
-    When an author reads its task-status rule
-    Then it requires changing completed task checkboxes from [x] to [ ] whenever a revision invalidates previously completed work
+    When a revision invalidates previously completed work
+    Then it requires including each completed task checkbox change from [x] to [ ] in the drafted plan.md revision before writing
+    And it requires leaving plan.md untouched when that plan.md revision is rejected
+    And it requires telling the user when a rejected plan.md revision leaves a task falsely ticked
+
+  Scenario: Dependent revisions are confirmed and written as a coupled set
+    Given a planned scenario edit and its paired plan edit
+    When an author reads the confirmation and write rules
+    Then it requires identifying revisions that depend on each other as a coupled set
+    And it requires collecting every decision for a coupled set before writing any member of it
+    And on a partial rejection it requires writing none of the coupled set, leaving every artifact in the set untouched, and explaining why
+    And it requires offering to redraft and reconfirm rather than leaving plan.md and features incoherent
 
   Scenario: Update redirects an intent change to a fresh propose
     Given the update workflow body

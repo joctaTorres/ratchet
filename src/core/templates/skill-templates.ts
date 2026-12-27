@@ -10,6 +10,7 @@ export { getExploreSkillTemplate, getRctExploreCommandTemplate } from './workflo
 export { getApplyChangeSkillTemplate, getRctApplyCommandTemplate } from './workflows/apply-change.js';
 export { getArchiveChangeSkillTemplate, getRctArchiveCommandTemplate } from './workflows/archive-change.js';
 export { getVerifyChangeSkillTemplate, getRctVerifyCommandTemplate } from './workflows/verify-change.js';
+export { getUpdateChangeSkillTemplate, getRctUpdateCommandTemplate } from './workflows/update-change.js';
 export { getRctProposeSkillTemplate, getRctProposeCommandTemplate } from './workflows/propose.js';
 export { getRctProposeStandardSkillTemplate, getRctProposeStandardCommandTemplate } from './workflows/propose-standard.js';
 export { getApplyBatchSkillTemplate, getRctApplyBatchCommandTemplate } from './workflows/apply-batch.js';

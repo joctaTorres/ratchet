@@ -99,13 +99,13 @@ the full picture.
 
 ### Scope reconciliation
 
-The three change-authoring workflows — `propose`, `propose-batch`, and
-`decompose-phase` — share one set of rules that keeps authored scope honest against
-the issues the work came from. The rules are authored once and rendered into every
+The four change-authoring workflows — `propose`, `propose-batch`, `decompose-phase`,
+and `update` — share one set of rules that keeps authored scope honest against the
+issues the work came from. The rules are authored once and rendered into every
 tool's generated skill and command.
 
-- **Originating-issue reconciliation.** `propose` and `propose-batch` reconcile in
-  two phases. Before authoring anything, they fetch every originating issue through
+- **Originating-issue reconciliation.** `propose`, `propose-batch`, and `update`
+  reconcile in two phases. Before authoring anything, they fetch every originating issue through
   the project's issue tracker (`gh issue view <n>` is a GitHub example, not a
   requirement — you can paste the issue text instead) and enumerate its material
   requirements from both its explicit fix items and the problems named in its
@@ -120,6 +120,11 @@ tool's generated skill and command.
   verification, never an input of planning. Partial work says
   *"partially addresses #N"*. Phase contracts reference issues as *"targets #N"* /
   *"addresses #N"*; the closing linkage is earned at PR-authoring time.
+- **Conservative update guard.** `/rct:update` drafts every revision before writing
+  anything, asks for explicit per-revision confirmation, and refuses any change that
+  is a member of a batch: it scans `.ratchet/batches/*/batch.yaml` for
+  `phases[].changes[].name`, stops with a clear explanation, and leaves artifacts,
+  batch manifests, and proof-of-work records untouched.
 - **Stop-and-surface guardrail.** A de-scope of security-, permission-, or
   integrity-relevant work halts the workflow and asks you rather than proceeding on
   momentum. An approved deferral requires a filed tracking issue with a named owner,
@@ -246,8 +251,8 @@ ratchet archive add-login -y                      # sync features → store, arc
 .gitignore                    # ensured to ignore .ratchet/evals/runs/ (transient run records)
 
 .claude/                      # (per selected tool)
-├── skills/ratchet-{brainstorm,propose,apply-change,verify-change,archive-change,propose-standard,propose-batch,apply-batch}/
-└── commands/rct/{brainstorm,propose,apply,verify,archive,propose-standard,propose-batch,apply-batch,open-pr}.md
+├── skills/ratchet-{brainstorm,propose,apply-change,verify-change,update-change,archive-change,propose-standard,propose-batch,apply-batch,archive-batch,decompose-phase,open-pr}/
+└── commands/rct/{brainstorm,propose,apply,verify,update,archive,propose-standard,propose-batch,apply-batch,archive-batch,decompose-phase,open-pr}.md
 ```
 
 The `core` profile installed by a stock `ratchet init` ships the change workflows, the `brainstorm` front door, **and** the batch workflows (`propose-batch` + `apply-batch`). `eval` is the one opt-in workflow — request it with a custom profile.
@@ -687,6 +692,7 @@ deprecated alias mapped onto the gate.
 | **propose** | Clarifies intent (explore-first when unclear), enumerates every originating issue's requirements, generates `features/` + `plan.md`, then [reconciles them against every originating issue](#scope-reconciliation) |
 | **apply** | Implements against each scenario's `Given/When/Then`, checking off plan tasks |
 | **verify** | Confirms the implementation satisfies every scenario and all tasks are done |
+| **update** | Revises an existing change's `plan.md` and/or `features/**/*.feature` under explicit per-revision confirmation: reconciles plan and scenarios [bidirectionally](#scope-reconciliation), embeds the shared scope-reconciliation rules, un-ticks invalidated tasks, refuses batch members without editing anything, never edits implementation code, and points to `/rct:apply` or `/rct:verify` without running either |
 | **archive** | Runs `ratchet archive` to ratchet features into the permanent store |
 | **propose-standard** | Authors a new standard into `.ratchet/standards/` for propose + verify to apply |
 | **propose-batch** | Slices an objective into ordered vertical-slice phases with per-phase proofs-of-work and writes a batch manifest (not change directories), [reconciled against every originating issue](#scope-reconciliation) and free of premature `Closes #N` claims |

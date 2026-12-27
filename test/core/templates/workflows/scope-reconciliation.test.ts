@@ -9,6 +9,7 @@ import {
 import { getRctProposeSkillTemplate } from '../../../../src/core/templates/workflows/propose.js';
 import { getProposeBatchSkillTemplate } from '../../../../src/core/templates/workflows/propose-batch.js';
 import { getDecomposePhaseSkillTemplate } from '../../../../src/core/templates/workflows/decompose-phase.js';
+import { getUpdateChangeSkillTemplate } from '../../../../src/core/templates/workflows/update-change.js';
 
 /** Count non-overlapping occurrences of `needle` in `haystack`. */
 function occurrences(haystack: string, needle: string): number {
@@ -180,6 +181,7 @@ describe('scope-reconciliation shared fragments', () => {
       ['propose', getRctProposeSkillTemplate().instructions],
       ['propose-batch', getProposeBatchSkillTemplate().instructions],
       ['decompose-phase', getDecomposePhaseSkillTemplate().instructions],
+      ['update', getUpdateChangeSkillTemplate().instructions],
     ];
 
     it.each(bodies)('%s embeds the close-claim rule verbatim', (_name, body) => {
@@ -197,8 +199,12 @@ describe('scope-reconciliation shared fragments', () => {
       expect(occurrences(body, STOP_AND_SURFACE_GUARDRAIL)).toBe(1);
     });
 
-    it('embeds both reconciliation halves verbatim in the two issue-reconciling workflows', () => {
-      for (const body of [getRctProposeSkillTemplate().instructions, getProposeBatchSkillTemplate().instructions]) {
+    it('embeds both reconciliation halves verbatim in the issue-reconciling workflows', () => {
+      for (const body of [
+        getRctProposeSkillTemplate().instructions,
+        getProposeBatchSkillTemplate().instructions,
+        getUpdateChangeSkillTemplate().instructions,
+      ]) {
         expect(occurrences(body, ISSUE_RECONCILIATION_PRE_AUTHORING)).toBe(1);
         expect(occurrences(body, ISSUE_RECONCILIATION_POST_AUTHORING)).toBe(1);
       }

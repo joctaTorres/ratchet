@@ -5,6 +5,7 @@ import os from 'os';
 import { randomUUID } from 'crypto';
 import {
   SKILL_NAMES,
+  COMMAND_IDS,
   getToolsWithSkillsDir,
   getToolSkillStatus,
   getToolStates,
@@ -28,10 +29,11 @@ describe('tool-detection', () => {
 
   describe('SKILL_NAMES', () => {
     it('should contain the generated skill names', () => {
-      expect(SKILL_NAMES).toHaveLength(10);
+      expect(SKILL_NAMES).toHaveLength(11);
       expect(SKILL_NAMES).toContain('ratchet-propose');
       expect(SKILL_NAMES).toContain('ratchet-apply-change');
       expect(SKILL_NAMES).toContain('ratchet-verify-change');
+      expect(SKILL_NAMES).toContain('ratchet-update-change');
       expect(SKILL_NAMES).toContain('ratchet-archive-change');
       expect(SKILL_NAMES).toContain('ratchet-propose-standard');
       expect(SKILL_NAMES).toContain('ratchet-apply-batch');
@@ -40,6 +42,12 @@ describe('tool-detection', () => {
       expect(SKILL_NAMES).toContain('ratchet-brainstorm');
       expect(SKILL_NAMES).toContain('ratchet-eval');
       expect(SKILL_NAMES).not.toContain('ratchet-explore');
+    });
+  });
+
+  describe('COMMAND_IDS', () => {
+    it('should contain the update command id', () => {
+      expect(COMMAND_IDS).toContain('update');
     });
   });
 

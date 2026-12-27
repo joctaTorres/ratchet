@@ -49,6 +49,20 @@ describe('profile sync drift detection', () => {
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
+  it('maps the update workflow to the ratchet-update-change skill directory', () => {
+    expect(WORKFLOW_TO_SKILL_DIR.update).toBe('ratchet-update-change');
+  });
+
+  it('detects drift when the update workflow is missing from the core profile', () => {
+    for (const workflow of CORE_WORKFLOWS) {
+      if (workflow === 'update') continue;
+      writeSkill(tempDir, workflow);
+      writeCommand(tempDir, workflow);
+    }
+
+    expect(hasProjectConfigDrift(tempDir, CORE_WORKFLOWS, 'both')).toBe(true);
+  });
+
   it('detects drift for skills-only delivery when commands still exist', () => {
     setupCoreSkills(tempDir);
     setupCoreCommands(tempDir);

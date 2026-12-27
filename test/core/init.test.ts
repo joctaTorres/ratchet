@@ -194,6 +194,7 @@ describe('InitCommand', () => {
         'ratchet-propose',
         'ratchet-apply-change',
         'ratchet-verify-change',
+        'ratchet-update-change',
         'ratchet-archive-change',
         'ratchet-propose-standard',
         'ratchet-apply-batch',
@@ -228,6 +229,27 @@ describe('InitCommand', () => {
       }
     });
 
+  it('writes the update skill and command for each configured agent', async () => {
+    await new InitCommand({ tools: 'claude,opencode', force: true }).execute(testDir);
+
+    for (const tree of ['.claude', '.opencode']) {
+      const skillFile = path.join(testDir, tree, 'skills', 'ratchet-update-change', 'SKILL.md');
+      expect(await fileExists(skillFile), tree).toBe(true);
+      const skillContent = await fs.readFile(skillFile, 'utf-8');
+      expect(skillContent).toContain('name: ratchet-update-change');
+      expect(skillContent).toContain('Using change: <name>');
+      expect(skillContent).toContain('.ratchet/batches/*/batch.yaml');
+    }
+
+    const claudeCommand = path.join(testDir, '.claude', 'commands', 'rct', 'update.md');
+    expect(await fileExists(claudeCommand)).toBe(true);
+    expect(await fs.readFile(claudeCommand, 'utf-8')).toMatch(/name: "?RCT: Update"?/);
+
+    const opencodeCommand = path.join(testDir, '.opencode', 'commands', 'rct-update.md');
+    expect(await fileExists(opencodeCommand)).toBe(true);
+    expect(await fs.readFile(opencodeCommand, 'utf-8')).toContain('Using change: <name>');
+  });
+
     it('should create core profile commands for Claude Code by default', async () => {
       const initCommand = new InitCommand({ tools: 'claude', force: true });
 
@@ -238,6 +260,7 @@ describe('InitCommand', () => {
         'rct/propose.md',
         'rct/apply.md',
         'rct/verify.md',
+        'rct/update.md',
         'rct/archive.md',
         'rct/propose-standard.md',
         'rct/apply-batch.md',

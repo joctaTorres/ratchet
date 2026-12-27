@@ -76,7 +76,7 @@ Each command is a Markdown file with YAML frontmatter. The file path and frontma
 
 ### Workflows: core profile vs. eval opt-in
 
-The `core` profile (the default) installs eleven workflows. The `eval` workflow is opt-in and only installed when a `custom` profile explicitly lists it.
+The `core` profile (the default) installs twelve workflows. The `eval` workflow is opt-in and only installed when a `custom` profile explicitly lists it.
 
 **Core profile workflows** (installed by `ratchet init` by default):
 
@@ -85,6 +85,7 @@ The `core` profile (the default) installs eleven workflows. The `eval` workflow 
 | `propose` | `ratchet-propose` | `propose` |
 | `apply` | `ratchet-apply-change` | `apply` |
 | `verify` | `ratchet-verify-change` | `verify` |
+| `update` | `ratchet-update-change` | `update` |
 | `archive` | `ratchet-archive-change` | `archive` |
 | `propose-standard` | `ratchet-propose-standard` | `propose-standard` |
 | `brainstorm` | `ratchet-brainstorm` | `brainstorm` |
@@ -122,8 +123,8 @@ The active profile is read from the global ratchet config. Pass `--profile core`
 
 ### Scope reconciliation in the change-authoring workflows
 
-The `propose`, `propose-batch`, and `decompose-phase` workflows carry a shared set of
-scope-reconciliation rules. The rules are authored once in
+The `propose`, `propose-batch`, `decompose-phase`, and `update` workflows carry a
+shared set of scope-reconciliation rules. The rules are authored once in
 `src/core/templates/workflows/scope-reconciliation.ts` and interpolated into each
 workflow body, so every generated skill and command for every tool in the table above
 renders the same text.
@@ -132,7 +133,7 @@ renders the same text.
 
 ```mermaid
 flowchart TD
-    A[📝 Authoring run starts<br/>propose · propose-batch]
+    A[📝 Authoring run starts<br/>propose · propose-batch · update]
     B{🔍 Work originates<br/>from a tracked issue?}
     C[🌐 Fetch each issue<br/>through the project's tracker]
     D[📋 Enumerate material requirements<br/>explicit fix items · narrative problems]
@@ -183,8 +184,8 @@ flowchart TD
 
 #### Originating-issue reconciliation
 
-`propose` and `propose-batch` reconcile against every originating issue in two phases,
-each at the moment it can actually happen. Requirements can only be enumerated before
+`propose`, `propose-batch`, and `update` reconcile against every originating issue in
+two phases, each at the moment it can actually happen. Requirements can only be enumerated before
 the artifacts are authored, and they can only be mapped to authored scope afterwards,
 so the procedure is split in two and each workflow embeds each half where it applies:
 
@@ -192,6 +193,7 @@ so the procedure is split in two and each workflow embeds each half where it app
 |---|---|---|
 | `propose` | Step 2, before `ratchet new change` creates the change directory. | Step 6, after the artifact loop and before the final status. The targets are feature scenarios and plan tasks. |
 | `propose-batch` | Step 2, before the phases are sliced and the manifest is drafted. | Step 5, after the phases and their success criteria are drafted and before `ratchet new batch` scaffolds the manifest. The targets are each phase `goal`, each phase `success` criterion, and each change-level `done`. |
+| `update` | Step 6, before any planning revision is drafted. | Step 8, after every revision is drafted and before per-revision confirmation and writing. The targets are the revised `plan.md` and feature scenarios. |
 
 The two halves require:
 
@@ -207,6 +209,14 @@ The two halves require:
 The fetch and enumerate sub-steps are one shared text. `decompose-phase` embeds the
 same text in its earned-close check (see below), so the hedged-wording rule applies at
 the phase boundary exactly as it does at proposal time.
+
+The `update` workflow also embeds the close-claim and stop-and-surface guardrails and
+applies the reconciliation rules to its drafted revisions before asking for
+confirmation. Its batch guard is a conservative default: before loading or editing
+anything it scans `.ratchet/batches/*/batch.yaml` for a `phases[].changes[].name`
+matching the selected change, refuses a batch member with a clear explanation, and
+stops without editing any artifact or modifying any batch manifest or proof-of-work
+record.
 
 #### Close-claim rules
 
@@ -224,7 +234,7 @@ pull-request-authoring time.
 
 #### Stop-and-surface guardrail
 
-All three workflows carry the guardrail in their **Guardrails** section. A de-scope of
+All four workflows carry the guardrail in their **Guardrails** section. A de-scope of
 security-, permission-, or integrity-relevant work halts the workflow and asks the
 user rather than proceeding on momentum. An approved deferral requires a tracking
 issue that is explicitly filed, carries a named owner, and is linked from the change

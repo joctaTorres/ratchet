@@ -41,7 +41,7 @@ ratchet init [path] [options]
    - Without `--tools` in an interactive terminal: a searchable multi-select prompt is shown.
 
 6. **Profile resolution.** The `--profile` flag overrides the global config profile for the current run. The profile determines which workflows are installed:
-   - `core` (default): installs `propose`, `apply`, `verify`, `archive`, `propose-standard`, `apply-batch`, `archive-batch`, `propose-batch`, `brainstorm`.
+   - `core` (default): installs `propose`, `apply`, `verify`, `update`, `archive`, `propose-standard`, `apply-batch`, `archive-batch`, `propose-batch`, `decompose-phase`, `brainstorm`, `open-pr`.
    - `custom`: installs only the workflows listed in the global config's `workflows` field.
 
 7. **Skill and command generation.** For each selected tool, `init` writes skill files under `<tool-dir>/skills/` and slash-command files via the tool's command adapter. The global config `delivery` setting controls whether skills, commands, or both are written.

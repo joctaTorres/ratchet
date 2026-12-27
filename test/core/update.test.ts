@@ -193,6 +193,7 @@ Old instructions content
         'ratchet-propose',
         'ratchet-apply-change',
         'ratchet-verify-change',
+        'ratchet-update-change',
         'ratchet-archive-change',
       ];
 
@@ -266,7 +267,7 @@ Old instructions content
       await updateCommand.execute(testDir);
 
       // Verify core profile commands were created (propose, apply, verify, archive)
-      const coreCommandIds = ['propose', 'apply', 'verify', 'archive'];
+      const coreCommandIds = ['propose', 'apply', 'verify', 'update', 'archive'];
       const commandsDir = path.join(testDir, '.claude', 'commands', 'rct');
       for (const cmdId of coreCommandIds) {
         const cmdFile = path.join(commandsDir, `${cmdId}.md`);

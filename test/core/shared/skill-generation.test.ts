@@ -14,7 +14,7 @@ describe('skill-generation', () => {
   describe('getSkillTemplates', () => {
     it('should return the generated skill templates', () => {
       const templates = getSkillTemplates();
-      expect(templates).toHaveLength(12);
+      expect(templates).toHaveLength(13);
     });
 
     it('should have unique directory names', () => {
@@ -31,6 +31,7 @@ describe('skill-generation', () => {
       expect(dirNames).toContain('ratchet-apply-change');
       expect(dirNames).toContain('ratchet-archive-change');
       expect(dirNames).toContain('ratchet-verify-change');
+      expect(dirNames).toContain('ratchet-update-change');
       expect(dirNames).toContain('ratchet-propose');
       expect(dirNames).toContain('ratchet-propose-standard');
       expect(dirNames).toContain('ratchet-apply-batch');
@@ -122,6 +123,23 @@ describe('skill-generation', () => {
         expect(content).toMatch(/never automatically updated/i);
         // The target path is derived from the tool's skillsDir.
         expect(`${tool.skillsDir}/skills/ratchet-propose-standard/SKILL.md`).toContain('ratchet-propose-standard');
+      }
+    });
+
+    it('renders the ratchet-update-change skill for every supported agent', () => {
+      const entry = getSkillTemplates(['update']);
+      expect(entry).toHaveLength(1);
+      expect(entry[0].dirName).toBe('ratchet-update-change');
+      expect(entry[0].workflowId).toBe('update');
+
+      const agents = AI_TOOLS.filter((t) => t.skillsDir);
+      expect(agents.length).toBeGreaterThanOrEqual(5);
+      for (const tool of agents) {
+        const content = generateSkillContent(entry[0].template, '0.0.0-test');
+        expect(content).toContain('name: ratchet-update-change');
+        expect(content).toContain('.ratchet/batches/*/batch.yaml');
+        expect(content).toContain('Using change: <name>');
+        expect(content.toLowerCase()).toContain('your agent');
       }
     });
 
@@ -228,7 +246,7 @@ describe('skill-generation', () => {
   describe('getCommandTemplates', () => {
     it('should return the generated command templates', () => {
       const templates = getCommandTemplates();
-      expect(templates).toHaveLength(12);
+      expect(templates).toHaveLength(13);
     });
 
     it('should have unique IDs', () => {
@@ -245,6 +263,7 @@ describe('skill-generation', () => {
       expect(ids).toContain('apply');
       expect(ids).toContain('archive');
       expect(ids).toContain('verify');
+      expect(ids).toContain('update');
       expect(ids).toContain('propose');
       expect(ids).toContain('propose-standard');
       expect(ids).toContain('apply-batch');
@@ -284,7 +303,7 @@ describe('skill-generation', () => {
   describe('getCommandContents', () => {
     it('should return the generated command contents', () => {
       const contents = getCommandContents();
-      expect(contents).toHaveLength(12);
+      expect(contents).toHaveLength(13);
     });
 
     it('should have valid content structure', () => {

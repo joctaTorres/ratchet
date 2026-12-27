@@ -28,7 +28,7 @@ ratchet update [path] [options]
 2. **Migration.** Before any update, `update` runs a one-time migration pass on existing projects to align them with the current profile system. Tool directories detected in the project are preserved.
 
 3. **Profile and delivery resolution.** The active profile and delivery mode are read from the global config:
-   - `core` profile (default): workflows `propose`, `apply`, `verify`, `archive`, `propose-standard`, `apply-batch`, `archive-batch`, `propose-batch`, `brainstorm`.
+   - `core` profile (default): workflows `propose`, `apply`, `verify`, `update`, `archive`, `propose-standard`, `apply-batch`, `archive-batch`, `propose-batch`, `decompose-phase`, `brainstorm`, `open-pr`.
    - `custom` profile: only the workflows listed in the global config's `workflows` field.
    - `delivery` controls whether skills, commands, or both are written.
 

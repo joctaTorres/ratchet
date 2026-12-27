@@ -74,6 +74,7 @@ const WORKFLOW_TO_SKILL_DIR: Record<string, string> = {
   'propose': 'ratchet-propose',
   'apply': 'ratchet-apply-change',
   'verify': 'ratchet-verify-change',
+  'update': 'ratchet-update-change',
   'archive': 'ratchet-archive-change',
   'propose-standard': 'ratchet-propose-standard',
 };

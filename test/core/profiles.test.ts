@@ -11,7 +11,7 @@ import {
 describe('profiles', () => {
   describe('CORE_WORKFLOWS', () => {
     it('should contain the default core workflows', () => {
-      expect(CORE_WORKFLOWS).toEqual(['propose', 'apply', 'verify', 'archive', 'propose-standard', 'apply-batch', 'archive-batch', 'propose-batch', 'decompose-phase', 'brainstorm', 'open-pr']);
+      expect(CORE_WORKFLOWS).toEqual(['propose', 'apply', 'verify', 'update', 'archive', 'propose-standard', 'apply-batch', 'archive-batch', 'propose-batch', 'decompose-phase', 'brainstorm', 'open-pr']);
     });
 
     it('should be a subset of ALL_WORKFLOWS', () => {
@@ -29,15 +29,22 @@ describe('profiles', () => {
     it('should keep eval opt-in (not in core)', () => {
       expect(CORE_WORKFLOWS).not.toContain('eval');
     });
+
+    it('should include update between verify and archive', () => {
+      expect(CORE_WORKFLOWS).toContain('update');
+      expect(ALL_WORKFLOWS).toContain('update');
+      expect(CORE_WORKFLOWS.indexOf('update')).toBe(CORE_WORKFLOWS.indexOf('verify') + 1);
+      expect(CORE_WORKFLOWS.indexOf('archive')).toBe(CORE_WORKFLOWS.indexOf('update') + 1);
+    });
   });
 
   describe('ALL_WORKFLOWS', () => {
     it('should contain all workflows', () => {
-      expect(ALL_WORKFLOWS).toHaveLength(12);
+      expect(ALL_WORKFLOWS).toHaveLength(13);
     });
 
     it('should contain expected workflow IDs', () => {
-      const expected = ['propose', 'apply', 'verify', 'archive', 'propose-standard', 'apply-batch', 'archive-batch', 'eval', 'propose-batch', 'decompose-phase', 'brainstorm', 'open-pr'];
+      const expected = ['propose', 'apply', 'verify', 'update', 'archive', 'propose-standard', 'apply-batch', 'archive-batch', 'eval', 'propose-batch', 'decompose-phase', 'brainstorm', 'open-pr'];
       expect([...ALL_WORKFLOWS]).toEqual(expected);
     });
   });
